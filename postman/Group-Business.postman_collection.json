@@ -1,0 +1,874 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-group-web-service",
+    "name": "Group Business Control API",
+    "description": "TypeScript + PostgreSQL REST API for education, service, and product verticals. Import `Local.postman_environment.json`, run `npm run db:migrate`, then `npm run dev`. Copy `token` from Login/Register response into the environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register (first user becomes GROUP_ADMIN)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"full_name\": \"Group Admin\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/register" }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/login" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/v1/health" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Core",
+      "item": [
+        {
+          "name": "List business units",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/v1/business-units" }
+          }
+        },
+        {
+          "name": "Pipeline stages (set business_unit_id from EDUCATION unit)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pipeline-stages?business_unit_id={{businessUnitEducationId}}"
+            }
+          }
+        },
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/v1/users?limit=50" }
+          }
+        },
+        {
+          "name": "Create user (manager+)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"exec@example.com\",\n  \"full_name\": \"Sales Executive\",\n  \"password\": \"password123\",\n  \"role\": \"SALES_EXECUTIVE\",\n  \"business_unit_id\": \"{{businessUnitEducationId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/users" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers & 360",
+      "item": [
+        {
+          "name": "Create customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"display_name\": \"Demo Student\",\n  \"email\": \"student@example.com\",\n  \"phone\": \"+8801\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/customers" }
+          }
+        },
+        {
+          "name": "Customer 360",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/{{customerId}}/360"
+            }
+          }
+        },
+        {
+          "name": "Log interaction (follow-up / field note)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customerId}}\",\n  \"channel\": \"CALL\",\n  \"body\": \"Followed up after counseling.\",\n  \"location\": { \"lat\": 23.81, \"lng\": 90.41 }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/interactions" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Leads & transfer",
+      "item": [
+        {
+          "name": "Create education lead",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"business_unit_id\": \"{{businessUnitEducationId}}\",\n  \"customer_id\": \"{{customerId}}\",\n  \"title\": \"Fall intake — UK Masters\",\n  \"vertical_stage\": \"LEAD\",\n  \"intake_term\": \"Fall 2026\",\n  \"country\": \"Bangladesh\",\n  \"program\": \"MSc Data Science\",\n  \"university\": \"University of Example\",\n  \"estimated_value\": 2500\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/leads" }
+          }
+        },
+        {
+          "name": "List leads (filters optional)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leads?business_unit_id={{businessUnitEducationId}}&intake_term=Fall%202026&limit=50"
+            }
+          }
+        },
+        {
+          "name": "Advance vertical stage (education lifecycle)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vertical_stage\": \"COUNSELING\",\n  \"note\": \"First counseling done\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/leads/{{leadId}}/vertical-stage"
+            }
+          }
+        },
+        {
+          "name": "Inter-BU lead transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to_business_unit_id\": \"{{businessUnitServiceId}}\",\n  \"title\": \"Former student — now service client\",\n  \"reason\": \"Cross-sell to consulting\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/leads/{{leadId}}/transfer" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Education documents",
+      "item": [
+        {
+          "name": "List student documents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/education/leads/{{leadId}}/documents"
+            }
+          }
+        },
+        {
+          "name": "Add checklist item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doc_type\": \"Passport\",\n  \"received\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/education/leads/{{leadId}}/documents"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service",
+      "item": [
+        {
+          "name": "Create service contract",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lead_id\": \"{{leadId}}\",\n  \"start_date\": \"2026-05-01\",\n  \"end_date\": \"2026-12-31\",\n  \"repeat_client\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/service/contracts" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Finance",
+      "item": [
+        {
+          "name": "Create invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customerId}}\",\n  \"lead_id\": \"{{leadId}}\",\n  \"total_amount\": 5000,\n  \"milestone_label\": \"Deposit\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/finance/invoices" }
+          }
+        },
+        {
+          "name": "Record payment (partial or full)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 2500,\n  \"method\": \"bank_transfer\",\n  \"is_partial\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/invoices/{{invoiceId}}/payments"
+            }
+          }
+        },
+        {
+          "name": "Create refund request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lead_id\": \"{{leadId}}\",\n  \"amount\": 500,\n  \"reason\": \"Visa refusal — policy refund\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/finance/refunds" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product & inventory",
+      "item": [
+        {
+          "name": "Create product (SKU)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"BOOK-001\",\n  \"name\": \"Guide Book\",\n  \"cost_price\": 200,\n  \"sale_price\": 450,\n  \"reorder_level_qty\": 20,\n  \"stock_qty\": 100\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/products" }
+          }
+        },
+        {
+          "name": "Stock movement (in/out)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"qty_delta\": -5,\n  \"reason\": \"SAMPLE_OUT\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/inventory/movements" }
+          }
+        },
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customerId}}\",\n  \"lines\": [\n    {\n      \"product_id\": \"{{productId}}\",\n      \"qty\": 2,\n      \"unit_price\": 450\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/orders" }
+          }
+        },
+        {
+          "name": "Mark order delivered (deducts stock)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DELIVERED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/status"
+            }
+          }
+        },
+        {
+          "name": "Create dealer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dhaka Distributor\",\n  \"region\": \"Dhaka\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/dealers" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Commissions & approvals",
+      "item": [
+        {
+          "name": "Create commission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{userId}}\",\n  \"lead_id\": \"{{leadId}}\",\n  \"amount\": 150,\n  \"rule_label\": \"Education counselor 5%\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/commissions" }
+          }
+        },
+        {
+          "name": "Add revenue split",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"party_name\": \"Partner Agency\",\n  \"percent_share\": 40,\n  \"amount\": 60\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/commissions/{{commissionId}}/splits"
+            }
+          }
+        },
+        {
+          "name": "Create approval (discount / pricing / commission)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"DISCOUNT\",\n  \"payload\": { \"percent\": 12, \"reason\": \"Early-bird\" }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/approvals" }
+          }
+        },
+        {
+          "name": "List pending approvals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/v1/approvals/pending" }
+          }
+        },
+        {
+          "name": "Decide approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"comment\": \"Within policy limit\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/approvals/{{approvalId}}/decide"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Targets & performance",
+      "item": [
+        {
+          "name": "Create sales target",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{userId}}\",\n  \"business_unit_id\": \"{{businessUnitEducationId}}\",\n  \"period_start\": \"2026-05-01\",\n  \"period_end\": \"2026-05-31\",\n  \"revenue_target\": 100000,\n  \"units_target\": 10,\n  \"conversion_target_pct\": 35\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/targets" }
+          }
+        },
+        {
+          "name": "Supervisor: approve / revision target",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"supervisor_comment\": \"Looks realistic\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/targets/{{targetId}}/status"
+            }
+          }
+        },
+        {
+          "name": "Salesperson: resubmit after revision",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"revenue_target\": 90000,\n  \"units_target\": 9\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/targets/{{targetId}}/resubmit"
+            }
+          }
+        },
+        {
+          "name": "Daily / weekly progress snapshot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sales_target_id\": \"{{targetId}}\",\n  \"snapshot_date\": \"2026-05-10\",\n  \"revenue_achieved\": 12000,\n  \"units_achieved\": 1,\n  \"conversion_pct\": 28\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/performance/progress" }
+          }
+        },
+        {
+          "name": "Month-end performance evaluation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{userId}}\",\n  \"sales_target_id\": \"{{targetId}}\",\n  \"period_month\": \"2026-05-01\",\n  \"underperform_reason\": \"LOW_LEADS\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/performance/evaluate" }
+          }
+        },
+        {
+          "name": "List performance reviews",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/performance/reviews/{{userId}}"
+            }
+          }
+        },
+        {
+          "name": "HR replacement case",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{userId}}\",\n  \"notes\": \"Replacement process started\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/performance/hr-cases" }
+          }
+        },
+        {
+          "name": "Get org KPI thresholds (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organization/settings"
+            }
+          }
+        },
+        {
+          "name": "Update KPI thresholds (GROUP_ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"min_performance_threshold_pct\": 60,\n  \"band_safe_min_pct\": 80,\n  \"band_risk_min_pct\": 60\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organization/settings"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Insights & automation",
+      "item": [
+        {
+          "name": "Low stock products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/insights/products/low-stock"
+            }
+          }
+        },
+        {
+          "name": "Fast moving SKUs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/insights/products/fast-moving?days=30"
+            }
+          }
+        },
+        {
+          "name": "Counselor conversion stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/insights/education/counselor-conversion"
+            }
+          }
+        },
+        {
+          "name": "Auto-assign unassigned leads (MVP rule)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"business_unit_id\": \"{{businessUnitEducationId}}\",\n  \"assign_user_id\": \"{{userId}}\",\n  \"limit\": 50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/automation/leads/auto-assign"
+            }
+          }
+        },
+        {
+          "name": "Next-best-action (rule-based)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/automation/leads/{{leadId}}/next-action"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications & dashboard",
+      "item": [
+        {
+          "name": "My notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications?unread_only=true"
+            }
+          }
+        },
+        {
+          "name": "Mark notification read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/read"
+            }
+          }
+        },
+        {
+          "name": "Group dashboard summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/v1/dashboard/summary" }
+          }
+        }
+      ]
+    }
+  ]
+}
